@@ -1,0 +1,504 @@
+{
+ "AL": [
+  {
+   "label": "Operation GameWatch (24 hr)",
+   "phone": "1-800-272-4263",
+   "when": "Reaches ADCNR conservation enforcement officers",
+   "source": "https://outdooralabama.com/law-enforcement-contacts/operation-gamewatch"
+  }
+ ],
+ "AK": [
+  {
+   "label": "Alaska Wildlife Troopers (Wildlife Safeguard)",
+   "phone": "1-800-478-3377",
+   "when": "Wildlife Troopers line",
+   "source": "https://dps.alaska.gov/awt/safeguard"
+  }
+ ],
+ "AZ": [
+  {
+   "label": "AZGFD dispatch, Operation Game Thief (24 hr)",
+   "phone": "1-800-352-0700",
+   "when": "Reaches a Game and Fish officer",
+   "source": "https://azgfd.com/operation-game-thief/"
+  }
+ ],
+ "AR": [
+  {
+   "label": "AGFC Radio Room",
+   "phone": "800-482-9262",
+   "when": "Call for your salvage tag number",
+   "source": "https://agfc.com/news/talk-or-text-just-turn-poachers-in"
+  }
+ ],
+ "CA": [
+  {
+   "label": "CalTIP (24 hr)",
+   "phone": "1-888-334-2258",
+   "when": "CDFW wildlife officers",
+   "source": "https://wildlife.ca.gov/Enforcement/CALTIP"
+  }
+ ],
+ "CO": [
+  {
+   "label": "Operation Game Thief",
+   "phone": "1-877-265-6648",
+   "when": "CPW wildlife officers",
+   "source": "https://cpw.state.co.us/news/11192025/reward-doubles-investigation-continues-after-multiple-elk-poached-las-animas-county"
+  }
+ ],
+ "CT": [
+  {
+   "label": "DEEP Dispatch (24 hr)",
+   "phone": "860-424-3333",
+   "when": "Reaches EnCon Police",
+   "source": "https://portal.ct.gov/deep/about/contact-us/24-hour-emergency-and-information-phone-numbers"
+  }
+ ],
+ "DE": [
+  {
+   "label": "Fish & Wildlife Police (24 hr)",
+   "phone": "1-800-292-3030",
+   "when": "Dispatches a Natural Resources Police officer",
+   "source": "https://dnrec.delaware.gov/nrp/fish-wildlife-unit/operation-game-theft"
+  }
+ ],
+ "FL": [
+  {
+   "label": "FWC Wildlife Alert",
+   "phone": "888-404-3922",
+   "when": "FWC officers (or dial #FWC)",
+   "source": "https://myfwc.com/contact/wildlife-alert"
+  }
+ ],
+ "GA": [
+  {
+   "label": "DNR Ranger Hotline (24 hr)",
+   "phone": "1-800-241-4113",
+   "when": "Reaches a DNR game warden",
+   "source": "https://gadnrle.org/ranger-hotline"
+  }
+ ],
+ "HI": [
+  {
+   "label": "DLNR Enforcement (DOCARE)",
+   "phone": "808-643-DLNR",
+   "when": "Dead or injured wildlife",
+   "source": "https://dlnr.hawaii.gov/docare/?p=740"
+  }
+ ],
+ "ID": [
+  {
+   "label": "Citizens Against Poaching",
+   "phone": "1-800-632-5999",
+   "when": "Violations only; salvage is reported online",
+   "source": "https://idfg.idaho.gov/article/when-call-citizens-against-poaching-hotline-versus-fish-and-game-regional-office"
+  }
+ ],
+ "IL": [
+  {
+   "label": "Target Illinois Poachers",
+   "phone": "1-877-236-7529",
+   "when": "IDNR Conservation Police",
+   "source": "https://dnr.illinois.gov/lawenforcement/target-poachers.html"
+  }
+ ],
+ "IN": [
+  {
+   "label": "DNR Law Enforcement dispatch (24 hr)",
+   "phone": "800-847-4367",
+   "when": "Reaches a conservation officer",
+   "source": "https://www.in.gov/dnr/law-enforcement/turn-in-a-poacher-or-polluter/"
+  }
+ ],
+ "IA": [
+  {
+   "label": "Turn In Poachers (TIP)",
+   "phone": "1-800-532-2020",
+   "when": "DNR conservation officers",
+   "source": "https://programs.iowadnr.gov/tip"
+  }
+ ],
+ "KS": [
+  {
+   "label": "Operation Game Thief",
+   "phone": "1-877-426-3843",
+   "when": "KDWP game wardens",
+   "source": "https://www.ksoutdoors.gov/programs-services/law-enforcement/operation-game-thief"
+  }
+ ],
+ "KY": [
+  {
+   "label": "KDFWR law enforcement",
+   "phone": "800-25-ALERT",
+   "when": "Conservation officers",
+   "source": "https://fw.ky.gov/Enforcement"
+  }
+ ],
+ "LA": [
+  {
+   "label": "LDWF Enforcement (24 hr)",
+   "phone": "1-800-442-2511",
+   "when": "Ask a game warden before taking it",
+   "source": "https://www.wlf.louisiana.gov/page/report-violation"
+  }
+ ],
+ "ME": [
+  {
+   "label": "Game warden, Augusta dispatch (24 hr)",
+   "phone": "1-800-452-4664",
+   "when": "Southern and central Maine",
+   "source": "https://maine.gov/ifw/about/contact"
+  },
+  {
+   "label": "Game warden, Bangor dispatch (24 hr)",
+   "phone": "1-800-432-7381",
+   "when": "Eastern and northern Maine",
+   "source": "https://maine.gov/ifw/about/contact"
+  }
+ ],
+ "MD": [
+  {
+   "label": "Natural Resources Police",
+   "phone": "410-260-8888",
+   "when": "NRP communications center",
+   "source": "https://dnr.maryland.gov/nrp/pages/default.aspx"
+  }
+ ],
+ "MA": [
+  {
+   "label": "Environmental Police dispatch (24 hr)",
+   "phone": "1-800-632-8075",
+   "when": "Tell them you intend to salvage",
+   "source": "https://www.mass.gov/info-details/mep-contact-us"
+  }
+ ],
+ "MI": [
+  {
+   "label": "DNR Report All Poaching (24 hr)",
+   "phone": "1-800-292-7800",
+   "when": "Reaches a conservation officer",
+   "source": "https://www.michigan.gov/dnr/managing-resources/laws/rap"
+  }
+ ],
+ "MN": [
+  {
+   "label": "DNR Turn In Poachers (24 hr)",
+   "phone": "1-800-652-9093",
+   "when": "Reaches a conservation officer",
+   "source": "https://dnr.state.mn.us/enforcement/tip.html"
+  },
+  {
+   "label": "DNR Info Center",
+   "phone": "1-888-646-6367",
+   "when": "Road-kill permit questions",
+   "source": "https://dnr.state.mn.us/enforcement/motorkill.html"
+  }
+ ],
+ "MS": [
+  {
+   "label": "MDWFP conservation officers",
+   "phone": "1-800-237-6278",
+   "when": "1-800-BE-SMART",
+   "source": "https://dev.mdwfp.com/law-enforcement"
+  },
+  {
+   "label": "MDWFP Law Enforcement Bureau",
+   "phone": "601-432-2176",
+   "when": "Office line",
+   "source": "https://www.mdwfp.com/contact-us"
+  }
+ ],
+ "MO": [
+  {
+   "label": "MDC Operation Game Thief",
+   "phone": "1-800-392-1111",
+   "when": "Reaches MDC conservation agents",
+   "source": "https://mdc.mo.gov/contact-engage/report-illegal-activity"
+  }
+ ],
+ "MT": [
+  {
+   "label": "FWP TIP-MONT",
+   "phone": "1-800-847-6668",
+   "when": "Reaches an FWP game warden",
+   "source": "https://myfwp.mt.gov/fwpPub/tipmont"
+  }
+ ],
+ "NE": [
+  {
+   "label": "Game and Parks Wildlife Crimestoppers",
+   "phone": "1-800-742-7627",
+   "when": "Game and Parks officers",
+   "source": "https://outdoornebraska.gov/about/press-events/news/info-sought-on-wanton-waste-of-deer"
+  }
+ ],
+ "NV": [
+  {
+   "label": "NDOW Operation Game Thief (24 hr)",
+   "phone": "1-800-992-3030",
+   "when": "Reaches an NDOW game warden",
+   "source": "http://www.ndow.org/Laws/Operation_Game_Thief/"
+  }
+ ],
+ "NH": [
+  {
+   "label": "Fish and Game dispatch (24 hr)",
+   "phone": "603-271-3361",
+   "when": "Reaches a conservation officer",
+   "source": "https://www.wildlife.nh.gov/about-new-hampshire-fish-and-game/contact-conservation-officer"
+  }
+ ],
+ "NJ": [
+  {
+   "label": "Operation Game Thief",
+   "phone": "1-855-648-8477",
+   "when": "1-855-OGT-TIPS, Conservation Police",
+   "source": "https://deptest.nj.gov/njfw/?p=2204"
+  }
+ ],
+ "NM": [
+  {
+   "label": "Game and Fish, Operation Game Thief (24 hr)",
+   "phone": "1-800-432-4263",
+   "when": "Reaches a conservation officer",
+   "source": "https://wildlife.dgf.nm.gov/enforcement/operation-game-thief-overview/"
+  }
+ ],
+ "NY": [
+  {
+   "label": "DEC dispatch (24 hr)",
+   "phone": "1-844-332-3267",
+   "when": "Reaches an Environmental Conservation Officer",
+   "source": "https://dec.ny.gov/environmental-protection/report-a-problem"
+  }
+ ],
+ "NC": [
+  {
+   "label": "NCWRC wildlife officers",
+   "phone": "1-800-662-7137",
+   "when": "Reaches a wildlife officer",
+   "source": "https://www.ncwildlife.gov/connect/contact-us"
+  },
+  {
+   "label": "NCWRC Customer Service",
+   "phone": "833-950-0575",
+   "when": "Deer or turkey found dead",
+   "source": "https://www.ncwildlife.gov/hunting/hunting-trapping-licenses/other-licenses-permits/wildlife-possession-and-salvage-permit"
+  }
+ ],
+ "ND": [
+  {
+   "label": "Report All Poachers (RAP)",
+   "phone": "701-328-9921",
+   "when": "Reaches a game warden",
+   "source": "https://gf.nd.gov/rap"
+  },
+  {
+   "label": "Game and Fish office, Bismarck",
+   "phone": "701-328-6300",
+   "when": "Permit questions, office hours",
+   "source": "https://gf.nd.gov/rap"
+  }
+ ],
+ "OH": [
+  {
+   "label": "Turn-In-a-Poacher",
+   "phone": "1-800-762-2437",
+   "when": "1-800-POACHER, wildlife officers",
+   "source": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/news/ohios-2026-muzzleloader-deer-hunting-season-results"
+  },
+  {
+   "label": "Division of Wildlife",
+   "phone": "1-800-945-3543",
+   "when": "1-800-WILDLIFE, general questions",
+   "source": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/news/ohios-2026-muzzleloader-deer-hunting-season-results"
+  }
+ ],
+ "OK": [
+  {
+   "label": "ODWC Law Enforcement",
+   "phone": "405-521-3719",
+   "when": "Ask for your county game warden",
+   "source": "https://www.wildlifedepartment.com/law/game-warden-directory"
+  },
+  {
+   "label": "Operation Game Thief",
+   "phone": "1-800-522-8039",
+   "when": "Weekdays 8 to 4:30",
+   "source": "https://www.wildlifedepartment.com/law/operation-game-thief"
+  }
+ ],
+ "OR": [
+  {
+   "label": "Oregon State Police from a cell",
+   "phone": "*677",
+   "when": "*OSP, fish and wildlife troopers",
+   "source": "https://www.oregon.gov/osp/programs/fw/Pages/tip.aspx"
+  }
+ ],
+ "PA": [
+  {
+   "label": "Game Commission dispatch (24 hr)",
+   "phone": "1-833-742-9453",
+   "when": "1-833-PGC-WILD, road-killed deer permit number",
+   "source": "https://www.pa.gov/agencies/pgc/about-us/contact-information"
+  },
+  {
+   "label": "Game Commission dispatch (alt)",
+   "phone": "1-833-742-4868",
+   "when": "1-833-PGC-HUNT, same dispatch",
+   "source": "https://www.pa.gov/agencies/pgc/about-us/contact-information"
+  }
+ ],
+ "RI": [
+  {
+   "label": "DEM wildlife salvage report",
+   "phone": "401-789-0281",
+   "when": "File the salvage report by phone",
+   "source": "https://rules.sos.ri.gov/Regulations/part/250-60-00-14"
+  },
+  {
+   "label": "DEM Environmental Police (24 hr)",
+   "phone": "401-222-3070",
+   "when": "After hours",
+   "source": "https://dem.ri.gov/contact-us"
+  }
+ ],
+ "SC": [
+  {
+   "label": "SCDNR Operation Game Thief (24 hr)",
+   "phone": "1-800-922-5431",
+   "when": "Reaches SCDNR law enforcement",
+   "source": "https://www.dnr.sc.gov/admin/phone.html"
+  },
+  {
+   "label": "SCDNR Law Enforcement HQ",
+   "phone": "803-734-4002",
+   "when": "Office line",
+   "source": "https://www.dnr.sc.gov/admin/phone.html"
+  }
+ ],
+ "SD": [
+  {
+   "label": "GFP Turn in Poachers",
+   "phone": "1-888-683-7224",
+   "when": "1-888-OVERBAG, conservation officers",
+   "source": "https://gfp.sd.gov/tips/"
+  },
+  {
+   "label": "GFP office",
+   "phone": "605-223-7660",
+   "when": "Ask for your local conservation officer",
+   "source": "https://gfp.sd.gov/tips/"
+  }
+ ],
+ "TN": [
+  {
+   "label": "TWRA West Tennessee",
+   "phone": "1-800-831-1173",
+   "when": "7 am to midnight",
+   "source": "https://www.tn.gov/twra/contact-us.html"
+  },
+  {
+   "label": "TWRA Middle Tennessee",
+   "phone": "1-800-255-8972",
+   "when": "7 am to midnight",
+   "source": "https://www.tn.gov/twra/contact-us.html"
+  },
+  {
+   "label": "TWRA Cumberland Plateau",
+   "phone": "1-833-402-4699",
+   "when": "7 am to midnight",
+   "source": "https://www.tn.gov/twra/contact-us.html"
+  },
+  {
+   "label": "TWRA East Tennessee",
+   "phone": "1-800-831-1174",
+   "when": "7 am to midnight",
+   "source": "https://www.tn.gov/twra/contact-us.html"
+  }
+ ],
+ "TX": [
+  {
+   "label": "Operation Game Thief",
+   "phone": "1-800-792-4263",
+   "when": "TPWD game wardens",
+   "source": "https://tpwd.texas.gov/warden/connect/ogt"
+  }
+ ],
+ "UT": [
+  {
+   "label": "DWR UTiP line (24 hr)",
+   "phone": "1-800-662-3337",
+   "when": "Reaches a conservation officer",
+   "source": "https://wildlife.utah.gov/reportwildlifecrimes"
+  },
+  {
+   "label": "DWR main line",
+   "phone": "801-538-4700",
+   "when": "Office hours",
+   "source": "https://wildlife.utah.gov/reportwildlifecrimes"
+  }
+ ],
+ "VT": [
+  {
+   "label": "Operation Game Thief (24 hr)",
+   "phone": "1-800-752-5378",
+   "when": "1-800-75ALERT, game wardens",
+   "source": "https://www.vtfishandwildlife.com/newsroom/vermont%E2%80%99s-%E2%80%98operation-game-thief%E2%80%99-helps-catch-poachers"
+  }
+ ],
+ "VA": [
+  {
+   "label": "DWR Conservation Police",
+   "phone": "1-800-237-5712",
+   "when": "Wildlife crime line",
+   "source": "https://dwr.virginia.gov/conservation-police/wildlife-violation/"
+  }
+ ],
+ "WA": [
+  {
+   "label": "WDFW Police (WILDCOMM)",
+   "phone": "877-933-9847",
+   "when": "8 am to 7 pm; after hours, State Patrol",
+   "source": "https://wdfw.wa.gov/about/enforcement/report"
+  }
+ ],
+ "WV": [
+  {
+   "label": "Natural Resources Police",
+   "phone": "1-844-484-7367",
+   "when": "Reaches your local officer",
+   "source": "https://wvdnr.gov/hunting/poaching/"
+  },
+  {
+   "label": "WVDNR office",
+   "phone": "304-558-6200",
+   "when": "Weekdays 8:30 to 5",
+   "source": "https://wvdnr.gov/hunting/poaching/"
+  }
+ ],
+ "WI": [
+  {
+   "label": "DNR car-kill registration",
+   "phone": "608-267-7691",
+   "when": "Register a deer or turkey by phone",
+   "source": "https://dnr.wisconsin.gov/topic/wildlifehabitat/cardeer.html"
+  },
+  {
+   "label": "DNR Violation Hotline (24 hr)",
+   "phone": "1-800-847-9367",
+   "when": "Bear tag: reaches a DNR officer",
+   "source": "https://dnr.wisconsin.gov/contact/Hotline.html"
+  }
+ ],
+ "WY": [
+  {
+   "label": "Game and Fish hotline (day or night)",
+   "phone": "1-877-943-3847",
+   "when": "1-877-WGFD-TIP",
+   "source": "https://wgfd.wyo.gov/Ask-Game-and-Fish/Greg-and-Jessica,-what-is-the-best-way-to-contact"
+  }
+ ]
+}

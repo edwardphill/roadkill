@@ -1,3 +1,4 @@
+import contactsData from "@/data/contacts.json";
 import regsData from "@/data/regs.json";
 import type { SpeciesCategory } from "./species";
 
@@ -23,6 +24,15 @@ export type StateRegs = {
   confidence: string;
 };
 
+// Numbers to call, each read on the agency's own site (see the source link).
+// Kept apart from regs.json so a rules rebuild never drops them.
+export type Contact = { label: string; phone: string; when?: string; source: string };
+const CONTACTS = contactsData as Record<string, Contact[]>;
+
+export function contactsFor(code: string): Contact[] {
+  return CONTACTS[code.toUpperCase()] ?? [];
+}
+
 export const REGS_VERSION: string = regsData.version;
 export const STATES: StateRegs[] = regsData.states as StateRegs[];
 
@@ -37,6 +47,9 @@ export type Guidance = {
   headline: string;
   details: string[];
   url?: string;
+  // Who to call. callFirst: the rules need an officer or the agency before you keep it.
+  contacts: Contact[];
+  callFirst: boolean;
 };
 
 const CATEGORY_KEY: Partial<Record<SpeciesCategory, keyof StateRegs["categories"]>> = {
@@ -48,9 +61,21 @@ const CATEGORY_KEY: Partial<Record<SpeciesCategory, keyof StateRegs["categories"
   furbearer: "furbearers",
 };
 
+export function evaluate(stateCode: string, category: SpeciesCategory): Guidance {
+  const g = rules(stateCode, category);
+  const st = getState(stateCode);
+  // Officer's-call states, permit and notify states all start with a call or a
+  // form; where the how-to mentions calling or an officer, lead with the numbers.
+  const callFirst =
+    !!st &&
+    g.eligibility !== "prohibited" &&
+    (st.status === "discretion" || /call|officer|warden|trooper|police|dispatch|contact|notify|report/i.test(st.howTo));
+  return { ...g, contacts: st ? contactsFor(st.code) : [], callFirst };
+}
+
 // Turns the state table into a plain answer for one animal. Deliberately
 // conservative: anything we can't confirm comes back "unclear" with the agency link.
-export function evaluate(stateCode: string, category: SpeciesCategory): Guidance {
+function rules(stateCode: string, category: SpeciesCategory): Omit<Guidance, "contacts" | "callFirst"> {
   const st = getState(stateCode);
   if (!st) return { eligibility: "unclear", headline: "Unknown state", details: [] };
 

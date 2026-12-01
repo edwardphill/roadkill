@@ -1,34 +1,65 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { isDemo, supabase } from "@/lib/supabase";
+
+// Same idea as the Anglers Club: no sign-in wall and no password. The first time
+// someone logs, claims or comments they type a name, which is saved on this
+// phone. Behind the scenes that name gets a Supabase anonymous session, so the
+// database still knows which device wrote what. Google is optional and only
+// carries the name to other devices.
+
+const NAME_KEY = "roadkill:name";
+export const NAME_MAX = 30;
 
 type AuthState = {
   user: User | null;
-  loading: boolean;
-  // Demo mode has no accounts, so anyone can log and claim on their own device.
-  canWrite: boolean;
+  // True once the saved name and any session have been read.
+  ready: boolean;
   name: string;
-  signIn: () => Promise<void>;
+  setName: (name: string) => void;
+  // Makes sure there is a session to write with (anonymous if needed). Returns the user id, or null in demo mode.
+  ensureSession: (name: string) => Promise<string | null>;
+  googleEmail: string | null;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
-const noopSubscribe = () => () => {};
-
 const AuthContext = createContext<AuthState | null>(null);
+
+const nameListeners = new Set<() => void>();
+function readName() {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+function subscribeName(cb: () => void) {
+  nameListeners.add(cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    nameListeners.delete(cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+export function cleanName(name: string) {
+  return name.replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(!supabase);
-  // False in the build-time HTML, so forms (which default to "now" and the
-  // user's name) only ever render in the browser.
+  // "" in the build-time HTML; the saved name only exists in the browser.
+  const savedName = useSyncExternalStore(subscribeName, readName, () => "");
   const mounted = useSyncExternalStore(
-    noopSubscribe,
+    subscribeName,
     () => true,
     () => false,
   );
-  const loading = !mounted || !sessionLoaded;
 
   useEffect(() => {
     if (!supabase) return;
@@ -40,14 +71,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  const metaName = (user?.user_metadata?.name as string | undefined) ?? (user?.user_metadata?.full_name as string | undefined) ?? "";
+  const name = savedName || cleanName(metaName);
+
+  const setName = useCallback((n: string) => {
+    const v = cleanName(n);
+    try {
+      if (v) localStorage.setItem(NAME_KEY, v);
+      else localStorage.removeItem(NAME_KEY);
+    } catch {}
+    nameListeners.forEach((cb) => cb());
+    if (v) supabase?.auth.updateUser({ data: { name: v } }).catch(() => {});
+  }, []);
+
+  const ensureSession = useCallback(
+    async (n: string) => {
+      const v = cleanName(n);
+      if (!v) throw new Error("Add your name first.");
+      if (v !== savedName) setName(v);
+      if (!supabase) return null;
+      const { data } = await supabase.auth.getSession();
+      if (data.session) return data.session.user.id;
+      const { data: anon, error } = await supabase.auth.signInAnonymously({ options: { data: { name: v } } });
+      if (error) {
+        throw new Error(
+          /anonymous/i.test(error.message)
+            ? "Saving isn't switched on yet: the site owner needs to allow anonymous sign-ins in Supabase."
+            : error.message,
+        );
+      }
+      return anon.user!.id;
+    },
+    [savedName, setName],
+  );
+
   const value: AuthState = {
     user,
-    loading,
-    canWrite: isDemo || !!user,
-    name: (user?.user_metadata?.full_name as string | undefined) ?? user?.email?.split("@")[0] ?? "",
-    async signIn() {
+    ready: mounted && sessionLoaded,
+    name,
+    setName,
+    ensureSession,
+    googleEmail: user && !user.is_anonymous ? (user.email ?? null) : null,
+    async signInWithGoogle() {
       if (!supabase) return;
-      // Google sends the user back to the page they started from.
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.href },
@@ -56,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async signOut() {
       await supabase?.auth.signOut();
+      setName("");
     },
   };
 
@@ -68,38 +135,54 @@ export function useAuth() {
   return ctx;
 }
 
-export function AuthButton() {
-  const { user, loading, signIn, signOut } = useAuth();
-  if (isDemo || loading) return null;
-  if (!user) {
+const fieldClass =
+  "w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-3 text-base dark:border-zinc-700";
+
+// "Posting as Edward · Change", or a name box the first time. Put inside any form that writes.
+export function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { name, ready } = useAuth();
+  const [editing, setEditing] = useState(false);
+  if (!ready) return null;
+  if (name && !editing) {
     return (
-      <button onClick={signIn} className="ml-auto rounded border border-zinc-300 px-3 py-1 dark:border-zinc-700">
-        Sign in with Google
-      </button>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        Posting as <b className="text-zinc-900 dark:text-zinc-100">{name}</b> ·{" "}
+        <button
+          type="button"
+          className="underline"
+          onClick={() => {
+            onChange(name);
+            setEditing(true);
+          }}
+        >
+          Change
+        </button>
+      </p>
     );
   }
   return (
-    <span className="ml-auto flex items-center gap-2">
-      <span className="hidden text-zinc-500 sm:inline">{user.email}</span>
-      <button onClick={signOut} className="underline">
-        Sign out
-      </button>
-    </span>
+    <label className="block text-sm font-medium">
+      Your name
+      <input
+        className={`${fieldClass} mt-1`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={NAME_MAX}
+        autoComplete="nickname"
+        placeholder="Saved on this phone, no password"
+        required
+      />
+    </label>
   );
 }
 
-// Wraps anything that writes data: shows a sign-in prompt instead when needed.
-export function RequireSignIn({ children, action }: { children: ReactNode; action: string }) {
-  const { canWrite, loading, signIn } = useAuth();
-  if (loading) return <p className="text-zinc-500">Loading…</p>;
-  if (canWrite) return <>{children}</>;
+// Header link: the saved name, or a prompt to add one.
+export function AccountLink() {
+  const { name, ready } = useAuth();
   return (
-    <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-      <p className="mb-3">Sign in with your Google account to {action}.</p>
-      <button onClick={signIn} className="rounded bg-orange-600 px-4 py-2 font-semibold text-white">
-        Sign in with Google
-      </button>
-    </div>
+    <Link href="/account" className="ml-auto max-w-[45%] truncate rounded-full border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700">
+      {ready && name ? name : "Sign in"}
+    </Link>
   );
 }
 
@@ -107,7 +190,10 @@ export function DemoBanner() {
   if (!isDemo) return null;
   return (
     <div className="bg-amber-100 px-4 py-2 text-center text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-      Demo mode: reports are saved in this browser only. Google sign-in and shared reports turn on once the database is connected.
+      Test mode: reports save on this phone only until the site is connected to its database.{" "}
+      <Link href="/account" className="underline">
+        Details
+      </Link>
     </div>
   );
 }

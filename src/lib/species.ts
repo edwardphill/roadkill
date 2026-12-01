@@ -10,15 +10,15 @@ export type SpeciesCategory =
   | "furbearer"
   | "other";
 
-export const SPECIES: { id: string; label: string; category: SpeciesCategory }[] = [
-  { id: "white_tailed_deer", label: "White-tailed deer", category: "big_game" },
+export const SPECIES: { id: string; label: string; category: SpeciesCategory; short?: string }[] = [
+  { id: "white_tailed_deer", label: "White-tailed deer", category: "big_game", short: "Deer" },
   { id: "mule_deer", label: "Mule deer", category: "big_game" },
   { id: "elk", label: "Elk", category: "big_game" },
   { id: "moose", label: "Moose", category: "big_game" },
   { id: "pronghorn", label: "Pronghorn", category: "big_game" },
   { id: "wild_hog", label: "Feral hog", category: "other" },
-  { id: "black_bear", label: "Black bear", category: "bear" },
-  { id: "wild_turkey", label: "Wild turkey", category: "turkey" },
+  { id: "black_bear", label: "Black bear", category: "bear", short: "Bear" },
+  { id: "wild_turkey", label: "Wild turkey", category: "turkey", short: "Turkey" },
   { id: "pheasant", label: "Ring-necked pheasant", category: "game_bird" },
   { id: "ruffed_grouse", label: "Ruffed grouse", category: "game_bird" },
   { id: "sage_grouse", label: "Sage / sharp-tailed grouse", category: "game_bird" },
@@ -28,7 +28,7 @@ export const SPECIES: { id: string; label: string; category: SpeciesCategory }[]
   { id: "goose", label: "Goose", category: "migratory_bird" },
   { id: "dove", label: "Dove", category: "migratory_bird" },
   { id: "woodcock", label: "Woodcock", category: "migratory_bird" },
-  { id: "rabbit", label: "Rabbit / hare", category: "small_game" },
+  { id: "rabbit", label: "Rabbit / hare", category: "small_game", short: "Rabbit" },
   { id: "squirrel", label: "Squirrel", category: "small_game" },
   { id: "raccoon", label: "Raccoon", category: "furbearer" },
   { id: "fox", label: "Fox", category: "furbearer" },
@@ -37,6 +37,19 @@ export const SPECIES: { id: string; label: string; category: SpeciesCategory }[]
   { id: "bobcat", label: "Bobcat", category: "furbearer" },
   { id: "opossum", label: "Opossum", category: "furbearer" },
   { id: "other", label: "Other / unsure", category: "other" },
+];
+
+// The big buttons on the report screen, most often hit first.
+export const QUICK_SPECIES = [
+  "white_tailed_deer",
+  "raccoon",
+  "opossum",
+  "mule_deer",
+  "elk",
+  "coyote",
+  "wild_hog",
+  "wild_turkey",
+  "black_bear",
 ];
 
 export const CATEGORY_LABELS: Record<SpeciesCategory, string> = {

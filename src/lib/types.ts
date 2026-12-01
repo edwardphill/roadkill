@@ -49,3 +49,13 @@ export type NewClaim = {
 };
 
 export type Stats = { reports: number; states: number; salvaged: number };
+
+// A reply in a report's thread, forum style: plain text, newest last.
+export type Comment = {
+  id: string;
+  reportId: string;
+  authorId: string | null;
+  authorName: string;
+  body: string;
+  createdAt: Date;
+};

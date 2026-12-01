@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import type { Claim, NewClaim, NewReport, Report, ReportStatus, Stats } from "./types";
+import type { Claim, Comment, NewClaim, NewReport, Report, ReportStatus, Stats } from "./types";
 
 // Every read and write the pages make. Two backends with the same rules:
 // Supabase when configured (shared, needs Google sign-in), otherwise this
@@ -56,19 +56,20 @@ function fail(error: { message: string } | null): asserts error is null {
 // ---- Demo backend (localStorage) ----
 
 const KEY = "roadkill:v1";
-type Local = { reports: Report[]; claims: (Claim & { permitNumber?: string })[] };
+type Local = { reports: Report[]; claims: (Claim & { permitNumber?: string })[]; comments: Comment[] };
 
 function load(): Local {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Local | null;
-    if (!raw) return { reports: [], claims: [] };
+    if (!raw) return { reports: [], claims: [], comments: [] };
     // Dates come back from JSON as strings.
     return {
       reports: raw.reports.map((r) => ({ ...r, createdAt: new Date(r.createdAt), observedAt: new Date(r.observedAt) })),
       claims: raw.claims.map((c) => ({ ...c, claimedAt: new Date(c.claimedAt), salvagedAt: toDate(c.salvagedAt) })),
+      comments: (raw.comments ?? []).map((c) => ({ ...c, createdAt: new Date(c.createdAt) })),
     };
   } catch {
-    return { reports: [], claims: [] };
+    return { reports: [], claims: [], comments: [] };
   }
 }
 
@@ -207,4 +208,85 @@ export async function markStatus(reportId: string, status: "salvaged" | "gone"):
   }
   const { error } = await supabase.rpc("set_report_status", { p_report_id: reportId, p_status: status });
   fail(error);
+}
+
+// ---- Comments (a forum-style thread on each report) ----
+
+const COMMENT_COLS = "id, report_id, author_id, author_name, body, created_at";
+
+export const COMMENT_MIN = 2;
+export const COMMENT_MAX = 2000;
+
+// Same rules as the checks in supabase/schema.sql.
+export function checkComment(body: string) {
+  const t = body.trim();
+  if (t.length < COMMENT_MIN) return "Write a little more.";
+  if (t.length > COMMENT_MAX) return `Keep it under ${COMMENT_MAX} characters.`;
+  if ((t.match(/https?:\/\//gi) ?? []).length > 3) return "At most three links in a post.";
+  return "";
+}
+
+export async function listComments(reportId: string): Promise<Comment[]> {
+  if (!supabase) {
+    return load()
+      .comments.filter((c) => c.reportId === reportId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+  const { data, error } = await supabase
+    .from("comments")
+    .select(COMMENT_COLS)
+    .eq("report_id", reportId)
+    .order("created_at", { ascending: true });
+  fail(error);
+  return data.map((r: Row) => ({
+    id: r.id as string,
+    reportId: r.report_id as string,
+    authorId: (r.author_id as string | null) ?? null,
+    authorName: r.author_name as string,
+    body: r.body as string,
+    createdAt: toDate(r.created_at)!,
+  }));
+}
+
+export async function addComment(reportId: string, body: string, authorName: string, authorId: string | null) {
+  const problem = checkComment(body);
+  if (problem) throw new Error(problem);
+  if (!supabase) {
+    const data = load();
+    data.comments.push({ id: crypto.randomUUID(), reportId, authorId, authorName, body: body.trim(), createdAt: new Date() });
+    save(data);
+    return;
+  }
+  const { error } = await supabase.from("comments").insert({ report_id: reportId, author_name: authorName, body: body.trim() });
+  fail(error);
+}
+
+// Hides your own post. Three different people flagging a post hides it too.
+export async function removeComment(id: string) {
+  if (!supabase) {
+    const data = load();
+    data.comments = data.comments.filter((c) => c.id !== id);
+    save(data);
+    return;
+  }
+  const { error } = await supabase.rpc("remove_comment", { p_comment_id: id });
+  fail(error);
+}
+
+export async function flagComment(id: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { data, error } = await supabase.rpc("flag_comment", { p_comment_id: id });
+  fail(error);
+  return data as boolean;
+}
+
+export async function commentCounts(): Promise<Record<string, number>> {
+  if (!supabase) {
+    const out: Record<string, number> = {};
+    for (const c of load().comments) out[c.reportId] = (out[c.reportId] ?? 0) + 1;
+    return out;
+  }
+  const { data, error } = await supabase.from("comment_counts").select("report_id, n");
+  fail(error);
+  return Object.fromEntries(data.map((r: Row) => [r.report_id as string, r.n as number]));
 }

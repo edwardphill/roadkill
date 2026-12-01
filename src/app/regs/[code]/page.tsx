@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getState, STATES } from "@/lib/regs";
+import { CallButtons, PhoneText } from "@/components/CallButtons";
+import { contactsFor, getState, STATES } from "@/lib/regs";
 
 export function generateStaticParams() {
   return STATES.map((s) => ({ code: s.code }));
@@ -12,8 +13,8 @@ export default async function StateRegsPage({ params }: PageProps<"/regs/[code]"
   const st = getState(code);
   if (!st) notFound();
 
+  const contacts = contactsFor(st.code);
   const rows: [string, string][] = [
-    ["Status", st.statusLabel],
     ["How to", st.howTo],
     ["Timing", st.timing],
     ["Big game", ALLOWED[st.categories.bigGame]],
@@ -33,14 +34,25 @@ export default async function StateRegsPage({ params }: PageProps<"/regs/[code]"
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{st.name}</h1>
+      <div>
+        <h1 className="text-2xl font-bold">{st.name}</h1>
+        <p className="font-medium">{st.statusLabel}</p>
+      </div>
+      {contacts.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-semibold">Who to call</h2>
+          <CallButtons contacts={contacts} emphasis={st.status !== "prohibited"} />
+        </section>
+      )}
       <dl className="space-y-3 text-sm">
         {rows
           .filter(([, v]) => v)
           .map(([k, v]) => (
             <div key={k}>
               <dt className="text-zinc-500">{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                <PhoneText text={v} />
+              </dd>
             </div>
           ))}
       </dl>

@@ -1,16 +1,10 @@
-import { RequireSignIn } from "@/components/Auth";
 import { ReportForm } from "./ReportForm";
 
 export default function NewReportPage() {
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Log roadkill</h1>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Every report counts, whether or not you pick it up. Pick the state and species to see if salvage is allowed.
-      </p>
-      <RequireSignIn action="log an animal">
-        <ReportForm />
-      </RequireSignIn>
+    <div className="space-y-3">
+      <h1 className="text-xl font-bold">Report roadkill</h1>
+      <ReportForm />
     </div>
   );
 }
