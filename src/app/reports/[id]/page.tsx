@@ -1,6 +1,7 @@
 import { ReportDetail } from "./ReportDetail";
 
-export default async function ReportPage({ params }: PageProps<"/reports/[id]">) {
+export default async function ReportPage({ params, searchParams }: PageProps<"/reports/[id]">) {
   const { id } = await params;
-  return <ReportDetail id={id} />;
+  const { new: isNew } = await searchParams;
+  return <ReportDetail id={id} justSaved={isNew === "1"} />;
 }

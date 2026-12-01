@@ -43,7 +43,8 @@ create table public.claims (
 alter table public.reports enable row level security;
 alter table public.claims enable row level security;
 
--- Anyone can read reports; signed-in users can add their own. Status changes go
+-- Anyone can read reports; anyone with a session (Google or an anonymous
+-- name-only session, see 002-comments.sql) can add their own. Status changes go
 -- through the functions below, so there is no update policy.
 create policy "reports are public" on public.reports for select using (true);
 create policy "signed-in users log reports" on public.reports for insert to authenticated
@@ -67,7 +68,7 @@ create function public.claim_report(
 ) returns void language plpgsql security definer set search_path = '' as $$
 declare r public.reports;
 begin
-  if auth.uid() is null then raise exception 'Sign in to claim a pickup.'; end if;
+  if auth.uid() is null then raise exception 'Add a name first.'; end if;
   select * into r from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found'; end if;
   if r.status <> 'reported' then raise exception 'Someone already claimed this one.'; end if;
@@ -85,7 +86,7 @@ create function public.set_report_status(p_report_id uuid, p_status text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare r public.reports;
 begin
-  if auth.uid() is null then raise exception 'Sign in to update a report.'; end if;
+  if auth.uid() is null then raise exception 'Add a name first.'; end if;
   select * into r from public.reports where id = p_report_id for update;
   if not found then raise exception 'Report not found'; end if;
   if r.status not in ('reported', 'claimed') then raise exception 'This report is already closed.'; end if;
