@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { NameField, useAuth } from "@/components/Auth";
-import { GuidanceCard } from "@/components/GuidanceCard";
 import { stateAt } from "@/lib/geo";
+import { roadAt } from "@/lib/road";
 import { evaluate, getState, REGS_VERSION, STATES } from "@/lib/regs";
 import { findSpecies, QUICK_SPECIES, SPECIES } from "@/lib/species";
 import { createReport } from "@/lib/store";
@@ -28,14 +28,12 @@ export function ReportForm() {
   const [stateCode, setStateCode] = useState("");
   const [stateByHand, setStateByHand] = useState(false);
   const [speciesId, setSpeciesId] = useState("");
-  const [sex, setSex] = useState("unknown");
-  const [ageClass, setAgeClass] = useState("unknown");
-  const [condition, setCondition] = useState("unknown");
-  const [roadName, setRoadName] = useState("");
-  const [notes, setNotes] = useState("");
+  // Filled in from the map; they can still fix it.
+  const [road, setRoad] = useState<{ name: string; byHand: boolean; looking: boolean }>({ name: "", byHand: false, looking: false });
+  const [editingRoad, setEditingRoad] = useState(false);
   const [nameInput, setNameInput] = useState("");
   // The moment the form opened is when they passed it.
-  const [observedAt, setObservedAt] = useState(() => toLocalInput(new Date()));
+  const [observedAt] = useState(() => new Date());
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const watch = useRef<number | null>(null);
@@ -96,6 +94,22 @@ export function ReportForm() {
     };
   }, [spot, stateByHand]);
 
+  // Name the road from the pin, once it has stopped moving for a moment.
+  useEffect(() => {
+    if (!spot || road.byHand) return;
+    let live = true;
+    const t = window.setTimeout(() => {
+      setRoad((r) => ({ ...r, looking: true }));
+      roadAt(spot.lat, spot.lng)
+        .then((name) => live && setRoad((r) => (r.byHand ? r : { name: name ?? "", byHand: false, looking: false })))
+        .catch(() => live && setRoad((r) => ({ ...r, looking: false })));
+    }, 1200);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [spot, road.byHand]);
+
   const pickOnMap = useCallback((lat: number, lng: number) => {
     if (watch.current != null) navigator.geolocation.clearWatch(watch.current);
     watch.current = null;
@@ -104,7 +118,6 @@ export function ReportForm() {
   }, []);
 
   const species = findSpecies(speciesId);
-  const guidance = stateCode && species ? evaluate(stateCode, species.category) : null;
   const st = getState(stateCode);
 
   async function submit(e: FormEvent) {
@@ -113,8 +126,7 @@ export function ReportForm() {
     if (!spot) return setError("Tap the map where the animal is.");
     if (!st) return setError("Pick the state.");
     if (!species) return setError("Tap what kind of animal it is.");
-    const when = new Date(observedAt);
-    if (Number.isNaN(when.getTime()) || when > new Date(new Date().getTime() + 5 * 60_000)) return setError("Check the time it was seen.");
+    const when = observedAt;
 
     setPending(true);
     try {
@@ -127,16 +139,16 @@ export function ReportForm() {
           lng: Number(spot.lng.toFixed(6)),
           accuracyM: spot.acc,
           stateCode: st.code,
-          roadName: roadName.trim() || null,
+          roadName: road.name.trim() || null,
           species: species.id,
           speciesCategory: species.category,
-          sex,
-          ageClass,
-          condition,
+          sex: "unknown",
+          ageClass: "unknown",
+          condition: "unknown",
           eligibility: evaluate(st.code, species.category).eligibility,
           regsVersion: REGS_VERSION,
           reporterHandle: who.trim() || null,
-          notes: notes.trim() || null,
+          notes: null,
         },
         userId,
       );
@@ -202,6 +214,31 @@ export function ReportForm() {
           )}
         </div>
         {locError && <p className="text-sm text-red-600">{locError}</p>}
+        {spot && (
+          <div className="flex items-center gap-2 text-sm">
+            <span className="shrink-0">🛣️</span>
+            {editingRoad ? (
+              <input
+                autoFocus
+                className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-transparent px-2 py-2 text-base dark:border-zinc-700"
+                value={road.name}
+                maxLength={200}
+                placeholder="Road or highway"
+                onChange={(e) => setRoad({ name: e.target.value, byHand: true, looking: false })}
+                onBlur={() => setEditingRoad(false)}
+              />
+            ) : (
+              <>
+                <span className="min-w-0 flex-1 truncate">
+                  {road.looking && !road.name ? "Finding the road…" : road.name || "Road not found"}
+                </span>
+                <button type="button" className="shrink-0 underline" onClick={() => setEditingRoad(true)}>
+                  {road.name ? "Fix" : "Type it"}
+                </button>
+              </>
+            )}
+          </div>
+        )}
         <p className="text-xs text-zinc-500">Already past it? Drag the pin or tap the map where it is.</p>
         <label className="flex items-center gap-2 text-sm">
           <span className="shrink-0 text-zinc-500">State</span>
@@ -223,22 +260,7 @@ export function ReportForm() {
         </label>
       </section>
 
-      {guidance && <GuidanceCard guidance={guidance} compact />}
 
-      <details className="rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <summary className="cursor-pointer px-4 py-3 font-medium">Add details (optional)</summary>
-        <div className="space-y-4 px-4 pb-4">
-          <Chips label="Condition" value={condition} onChange={setCondition} options={[["fresh", "Fresh"], ["bloated", "Bloated"], ["decomposed", "Old"], ["unknown", "Not sure"]]} />
-          <Chips label="Sex" value={sex} onChange={setSex} options={[["male", "Male"], ["female", "Female"], ["unknown", "Not sure"]]} />
-          <Chips label="Age" value={ageClass} onChange={setAgeClass} options={[["adult", "Adult"], ["juvenile", "Young"], ["unknown", "Not sure"]]} />
-          <input className={field} value={roadName} onChange={(e) => setRoadName(e.target.value)} maxLength={200} placeholder="Road or highway, e.g. I-40 mile 212" />
-          <label className="block text-sm">
-            Seen at
-            <input className={`${field} mt-1`} type="datetime-local" value={observedAt} onChange={(e) => setObservedAt(e.target.value)} />
-          </label>
-          <textarea className={field} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} placeholder="Notes: which side of the road, antlers, landmarks…" />
-        </div>
-      </details>
 
       <NameField value={nameInput} onChange={setNameInput} />
 
@@ -254,31 +276,4 @@ export function ReportForm() {
       </div>
     </form>
   );
-}
-
-function Chips({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
-  return (
-    <div>
-      <p className="mb-1 text-sm text-zinc-500">{label}</p>
-      <div className="flex flex-wrap gap-2">
-        {options.map(([v, text]) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={value === v}
-            onClick={() => onChange(v)}
-            className={`rounded-full border px-4 py-2 text-sm ${value === v ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-black" : "border-zinc-300 dark:border-zinc-700"}`}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function toLocalInput(d: Date) {
-  const x = new Date(d);
-  x.setMinutes(x.getMinutes() - x.getTimezoneOffset());
-  return x.toISOString().slice(0, 16);
 }

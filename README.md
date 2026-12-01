@@ -35,11 +35,12 @@ Without the two env vars the app builds in demo mode.
 | Path | What |
 |---|---|
 | `src/app/page.tsx` | Map and list of reports |
-| `src/app/report` | Phone-first report screen: tap the animal, GPS pin (drag to fix), save; state worked out from the pin |
+| `src/app/report` | Phone-first report screen: tap the animal, GPS pin (drag to fix), save. State and road are filled in from the pin |
 | `src/app/reports/[id]` | Report detail, directions, share, call buttons, claim, mark picked up or gone, and a forum-style reply thread |
 | `src/app/regs` | Salvage rules and who to call for all 50 states |
 | `src/app/account` | Change your saved name; optional Google |
 | `src/components/Map.tsx` | Leaflet + OpenStreetMap tiles |
+| `src/lib/road.ts` | Road name at the pin from OpenStreetMap Nominatim (reverse lookup, once the pin settles) |
 | `src/lib/geo.ts` | Point-in-state lookup from US Census outlines (us-atlas), no web service |
 | `src/data/contacts.json` | Wildlife officer / agency phone numbers per state, each with the official page it was read on |
 | `src/lib/store.ts` | All reads and writes: Supabase, or localStorage in demo mode |
