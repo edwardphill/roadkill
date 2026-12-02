@@ -19,9 +19,6 @@ const Map = dynamic(() => import("@/components/Map"), {
   loading: () => <div className="h-48 rounded-xl bg-zinc-200 dark:bg-zinc-800" />,
 });
 
-const NOT_SURE = "Not sure";
-const show = (v: string) => (v === "unknown" ? NOT_SURE : v[0].toUpperCase() + v.slice(1));
-
 // Report data loads in the browser from Supabase (or localStorage in demo mode).
 export function ReportDetail({ id, justSaved }: { id: string; justSaved: boolean }) {
   const validId = /^[0-9a-f-]{36}$/i.test(id);
@@ -112,12 +109,12 @@ export function ReportDetail({ id, justSaved }: { id: string; justSaved: boolean
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-zinc-500">Condition</dt>
-        <dd>{show(report.condition)}</dd>
-        <dt className="text-zinc-500">Sex / age</dt>
-        <dd>
-          {show(report.sex)} / {report.ageClass === "juvenile" ? "Young" : show(report.ageClass)}
-        </dd>
+        {report.roadName && (
+          <>
+            <dt className="text-zinc-500">Road</dt>
+            <dd>{report.roadName}</dd>
+          </>
+        )}
         <dt className="text-zinc-500">Spot</dt>
         <dd>
           {report.lat.toFixed(5)}, {report.lng.toFixed(5)}

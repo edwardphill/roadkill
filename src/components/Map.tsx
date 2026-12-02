@@ -98,7 +98,7 @@ export default function Map({ points = [], pick = null, onPick, fit = true, clas
         m.setView([pick.lat, pick.lng], 16);
       } else {
         pin.current.setLatLng([pick.lat, pick.lng]);
-        if (fit && !m.getBounds().pad(-0.2).contains([pick.lat, pick.lng])) m.panTo([pick.lat, pick.lng]);
+        if (fit && !m.getBounds().pad(-0.2).contains([pick.lat, pick.lng])) m.setView([pick.lat, pick.lng], Math.max(m.getZoom(), 15));
       }
     });
   }, [pick, fit]);
