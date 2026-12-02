@@ -35,3 +35,35 @@ export async function roadAt(lat: number, lng: number): Promise<string | null> {
   cache.set(key, road);
   return road;
 }
+
+export type Place = { label: string; lat: number; lng: number };
+
+// Typed search for when GPS is off or the animal is somewhere else:
+// "I-40 exit 206", "Cookeville TN", "Hwy 70 Lebanon". US only, nearby first.
+export async function searchPlaces(q: string, near?: { lat: number; lng: number } | null): Promise<Place[]> {
+  const params = new URLSearchParams({ format: "jsonv2", countrycodes: "us", limit: "6", q });
+  if (near) {
+    const d = 1.5; // ~100 miles: prefer results around here without excluding others
+    params.set("viewbox", `${near.lng - d},${near.lat + d},${near.lng + d},${near.lat - d}`);
+  }
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error("Search isn't working right now. Tap the map instead.");
+  const rows = (await res.json()) as { display_name: string; lat: string; lon: string }[];
+  return rows.map((r) => ({
+    label: r.display_name.split(", ").slice(0, 3).join(", "),
+    lat: Number(r.lat),
+    lng: Number(r.lon),
+  }));
+}
+
+/** The point `meters` away from (lat, lng) in compass direction `bearingDeg`. */
+export function offset(lat: number, lng: number, bearingDeg: number, meters: number) {
+  const R = 6371000;
+  const b = (bearingDeg * Math.PI) / 180;
+  const p1 = (lat * Math.PI) / 180;
+  const l1 = (lng * Math.PI) / 180;
+  const dr = meters / R;
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(dr) + Math.cos(p1) * Math.sin(dr) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(dr) * Math.cos(p1), Math.cos(dr) - Math.sin(p1) * Math.sin(p2));
+  return { lat: (p2 * 180) / Math.PI, lng: (l2 * 180) / Math.PI };
+}

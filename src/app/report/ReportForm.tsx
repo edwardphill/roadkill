@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { NameField, useAuth } from "@/components/Auth";
 import { stateAt } from "@/lib/geo";
-import { roadAt } from "@/lib/road";
+import { offset, roadAt, searchPlaces, type Place } from "@/lib/road";
 import { evaluate, getState, REGS_VERSION, STATES } from "@/lib/regs";
 import { findSpecies, QUICK_SPECIES, SPECIES } from "@/lib/species";
 import { createReport } from "@/lib/store";
@@ -14,7 +14,10 @@ const Map = dynamic(() => import("@/components/Map"), { ssr: false, loading: () 
 
 const field = "w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-3 text-base dark:border-zinc-700";
 
-type Spot = { lat: number; lng: number; acc: number | null; byHand: boolean };
+// byHand: set by tapping the map, dragging, searching or "passed it", so GPS
+// updates no longer move it. note says how it got there.
+type Spot = { lat: number; lng: number; acc: number | null; byHand: boolean; note?: string };
+type Fix = { lat: number; lng: number; acc: number; speed: number | null; heading: number | null };
 type Locating = "finding" | "ok" | "error";
 
 // Built for a passenger on a phone: the spot comes from GPS on open, one tap
@@ -37,6 +40,12 @@ export function ReportForm() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const watch = useRef<number | null>(null);
+  // Latest GPS fix, with speed and heading when the car is moving.
+  const [fix, setFix] = useState<Fix | null>(null);
+  const [q, setQ] = useState("");
+  const [places, setPlaces] = useState<Place[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
 
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -51,6 +60,8 @@ export function ReportForm() {
     watch.current = navigator.geolocation.watchPosition(
       (p) => {
         setLocating("ok");
+        const { latitude, longitude, accuracy, speed, heading } = p.coords;
+        setFix({ lat: latitude, lng: longitude, acc: Math.round(accuracy), speed, heading });
         setSpot((prev) => {
           if (prev?.byHand) return prev;
           if (prev && prev.acc != null && p.coords.accuracy >= prev.acc) return prev;
@@ -110,12 +121,44 @@ export function ReportForm() {
     };
   }, [spot, road.byHand]);
 
-  const pickOnMap = useCallback((lat: number, lng: number) => {
+  const placePin = useCallback((lat: number, lng: number, note: string) => {
     if (watch.current != null) navigator.geolocation.clearWatch(watch.current);
     watch.current = null;
     setLocating("ok");
-    setSpot({ lat, lng, acc: null, byHand: true });
+    setLocError("");
+    setSpot({ lat, lng, acc: null, byHand: true, note });
   }, []);
+  const pickOnMap = useCallback((lat: number, lng: number) => placePin(lat, lng, "Pin moved by hand."), [placePin]);
+
+  // Moving at road speed with a heading: offer to put the pin back where the car was.
+  const moving = fix && fix.speed != null && fix.speed > 4 && fix.heading != null && !Number.isNaN(fix.heading) ? fix : null;
+  function passedAgo(seconds: number) {
+    if (!moving) return;
+    const p = offset(moving.lat, moving.lng, (moving.heading! + 180) % 360, moving.speed! * seconds);
+    placePin(p.lat, p.lng, `About ${seconds < 60 ? `${seconds} seconds` : "a minute"} back the way you came.`);
+  }
+
+  function backToGps() {
+    setSpot(null);
+    setRoad({ name: "", byHand: false, looking: false });
+    setPlaces(null);
+    locate();
+  }
+
+  async function search() {
+    if (q.trim().length < 3) return;
+    setSearching(true);
+    setSearchError("");
+    try {
+      const found = await searchPlaces(q.trim(), spot ?? fix);
+      setPlaces(found);
+      if (found.length === 0) setSearchError("Nothing found. Try a town name, or tap the map.");
+    } catch (err) {
+      setSearchError((err as Error).message);
+    } finally {
+      setSearching(false);
+    }
+  }
 
   const species = findSpecies(speciesId);
   const st = getState(stateCode);
@@ -198,22 +241,93 @@ export function ReportForm() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Where?</h2>
-        <Map pick={spot} onPick={pickOnMap} className="h-[28vh] min-h-48" />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          {locating === "finding" && !spot && <span className="animate-pulse">📍 Finding you…</span>}
-          {spot && (
-            <span>
-              📍 {spot.byHand ? "Pin placed by hand" : `Your location${spot.acc != null ? ` (±${spot.acc} m)` : ""}`}
-            </span>
-          )}
-          {(spot?.byHand || locating === "error") && (
-            <button type="button" onClick={() => { setSpot(null); locate(); }} className="underline">
-              Use my location
-            </button>
-          )}
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">Where?</h2>
+          <span className="min-w-0 truncate text-sm">
+            {spot ? (
+              <>📍 {[road.name, getState(stateCode)?.name].filter(Boolean).join(" · ") || (road.looking ? "Finding the road…" : "Pin set")}</>
+            ) : locating === "finding" ? (
+              <span className="animate-pulse">📍 Finding you…</span>
+            ) : (
+              "Tap the map or search"
+            )}
+          </span>
         </div>
+
+        {moving && (
+          <div className="space-y-1">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">Already past it? Put the pin back:</p>
+            <div className="grid grid-cols-4 gap-2">
+              {[[0, "Here"], [15, "15 s ago"], [30, "30 s ago"], [60, "1 min ago"]].map(([sec, label]) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => (sec === 0 ? backToGps() : passedAgo(sec as number))}
+                  className="rounded-xl border border-zinc-300 px-1 py-3 text-sm font-semibold dark:border-zinc-700"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="relative">
+          <Map pick={spot} onPick={pickOnMap} className="h-[32vh] min-h-56" />
+          <button
+            type="button"
+            onClick={backToGps}
+            aria-label="Use my location"
+            className="absolute right-2 bottom-8 z-[500] flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl text-zinc-900 shadow-md"
+          >
+            ◎
+          </button>
+        </div>
+        <p className="text-xs text-zinc-500">
+          {spot?.note ?? (spot ? `Your location${spot.acc != null ? ` (±${spot.acc} m)` : ""}.` : "")} Tap the map or drag the pin to move it.
+        </p>
         {locError && <p className="text-sm text-red-600">{locError}</p>}
+
+        <div className="flex gap-2" role="search">
+          <input
+            type="search"
+            enterKeyHint="search"
+            className="min-w-0 flex-1 rounded-xl border border-zinc-300 bg-transparent px-3 py-3 text-base dark:border-zinc-700"
+            placeholder="Or type a town, road or exit"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter searches instead of saving the report.
+              if (e.key === "Enter") {
+                e.preventDefault();
+                search();
+              }
+            }}
+          />
+          <button type="button" onClick={search} disabled={searching || q.trim().length < 3} className="shrink-0 rounded-xl bg-zinc-900 px-4 font-semibold text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-black">
+            {searching ? "…" : "Find"}
+          </button>
+        </div>
+        {searchError && <p className="text-sm text-red-600">{searchError}</p>}
+        {places && places.length > 0 && (
+          <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+            {places.map((pl) => (
+              <li key={`${pl.lat},${pl.lng}`}>
+                <button
+                  type="button"
+                  className="w-full px-3 py-3 text-left text-sm"
+                  onClick={() => {
+                    placePin(pl.lat, pl.lng, `Near ${pl.label}.`);
+                    setPlaces(null);
+                  }}
+                >
+                  {pl.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
         {spot && (
           <div className="flex items-center gap-2 text-sm">
             <span className="shrink-0">🛣️</span>
@@ -239,7 +353,6 @@ export function ReportForm() {
             )}
           </div>
         )}
-        <p className="text-xs text-zinc-500">Already past it? Drag the pin or tap the map where it is.</p>
         <label className="flex items-center gap-2 text-sm">
           <span className="shrink-0 text-zinc-500">State</span>
           <select
